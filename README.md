@@ -4,7 +4,7 @@
 
 ### A multilingual, safety-first maintenance model for India's MSME shop floors
 
-**Tamil · Tanglish (code-mixed) · English** — built end-to-end on **[Adaption](https://adaptionlabs.ai)**
+**7 languages: Tamil · Hindi · Telugu · Kannada · Malayalam · Tanglish · English** — built end-to-end on **[Adaption](https://adaptionlabs.ai)**
 
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-machine--doctor--tamil-yellow)](https://huggingface.co/nagarajan1320/machine-doctor-tamil)
 [![Kaggle](https://img.shields.io/badge/Kaggle-Model-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/models/nagarajan1320/machine-doctor-tamil)
@@ -28,7 +28,7 @@ General-purpose LLMs answer in long English paragraphs, skip **lockout-tagout**,
 
 | | |
 |---|---|
-| 🗣️ **Languages** | Tanglish (Tamil in Latin script) · English · Tamil — roadmap: Tamil script, Hindi, Telugu, Kannada, Malayalam via Adaption **Expand** |
+| 🗣️ **Languages** | v2 dataset (Adaption **Expand → Localize**): Tamil, Hindi, Telugu, Kannada, Malayalam (native scripts, ~400 rows each) + Tanglish 756 + English 251 = 2,995 rows |
 | 🛡️ **Safety** | 96.9% of training answers open with a safety / LOTO check (Adaption Visualize) |
 | 📊 **Data** | 1,000 shop-floor pairs, Adaption Quality Score **7.4 (Grade B)** + 19,000 augmentation rows |
 | 🤖 **Model** | Qwen3.5-4B + LoRA, recipe searched by Adaption **AutoScientist** (Tiny < 10B) |
@@ -45,7 +45,7 @@ India's MSME workforce does not troubleshoot in formal English. On the same shif
 |---|---|
 | **Tanglish** (code-mixed) | `Sir, MCH_003 CNC la ALM-204 flash aaguthu, motor romba hot aagiduchu. Enna panradhu?` |
 | **English** | `Hydraulic press making loud thak-thak sound, gauge fluctuating 180–200 bar. What to check first?` |
-| **Tamil** (roadmap: script) | `கம்ப்ரசர் ரொம்ப சத்தம் போடுது, பிரஷர் 6 பார் மேல ஏறல` |
+| **Tamil · Hindi · Telugu · Kannada · Malayalam** (native script, v2) | Localized with Adaption Expand → Localize (India locales) — ~400 rows per language |
 
 Machine Doctor **mirrors the user's language style** in its reply, so a technician never has to translate a fault into English — or an answer back into Tamil — while a machine is down.
 
@@ -134,6 +134,24 @@ flowchart LR
 | Prompt language | Tanglish 76.8% · English 23.2% |
 | Top machines | Hydraulic press 291 · Motor 140 · Pump 109 |
 
+
+### 🌐 v2 — Multilingual expansion (Adaption Expand → Localize)
+
+The Visualize gaps from v1 (no native-script prompts) were fixed with **Adaption Expand → Localize** (India: Tamil, Hindi, Telugu, Kannada, Malayalam · 40% of rows per locale). Adaption Visualize on the v2 dataset:
+
+| Prompt language / script | Rows | Completions opening with safety / LOTO |
+|---|---|---|
+| Tanglish | 756 | 99.9% |
+| Tamil script | ~400 | 100% |
+| Hindi (Devanagari) | ~400 | 100% |
+| Telugu script | ~400 | 99.7% |
+| Kannada script | ~400 | 100% |
+| Malayalam script | ~400 | 100% |
+| English | 251 | 99.6% |
+| **Total** | **2,995** | **99.9%** |
+
+AutoScientist v2 (Qwen3.5-4B + LoRA, 2 epochs, +17k augmentation rows) was launched on 18 Dec 2026; results are added here when the run completes.
+
 ## 🤖 5. Training — Adaption *AutoScientist*
 
 - Method: Instruction tuning (SFT), **Tiny AutoScientist** (< 10B) for single-device deployment
@@ -177,7 +195,8 @@ print(tok.decode(model.generate(ids, max_new_tokens=400)[0][ids.shape[-1]:], ski
 - [x] Visualize — coverage & language-mix analysis
 - [x] AutoScientist instruction-tuning run (Qwen3.5-4B + LoRA) — win rate 42 → 58
 - [x] Open weights exported to Hugging Face
-- [ ] **Expand** → Tamil script, Hindi, Telugu, Kannada, Malayalam
+- [x] **Expand → Localize** → Tamil, Hindi, Telugu, Kannada, Malayalam (2,995 rows, 99.9% safety-first)
+- [ ] AutoScientist v2 on the multilingual dataset (running)
 - [ ] Expand under-covered machines (VMC, welding, conveyors, injection moulding)
 - [ ] Voice front-end for noisy shop floors
 
@@ -195,7 +214,7 @@ machine-doctor-adaption/
 
 ## ⚠️ Limitations & safety
 
-Machine Doctor is **decision support, not a replacement for a qualified electrician or OEM engineer**. Always follow plant safety procedures and the machine manual. Training data is synthetic (generated on Adaption from a written specification) and not yet validated on real plant logs; Tamil-script coverage is on the roadmap.
+Machine Doctor is **decision support, not a replacement for a qualified electrician or OEM engineer**. Always follow plant safety procedures and the machine manual. Training data is synthetic (generated on Adaption from a written specification) and not yet validated on real plant logs; native-script data is machine-localized by Adaption and should be reviewed by native speakers.
 
 ## License
 
