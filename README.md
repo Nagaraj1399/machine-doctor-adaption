@@ -32,7 +32,8 @@ General-purpose LLMs answer in long English paragraphs, skip **lockout-tagout**,
 | 🛡️ **Safety** | 96.9% of training answers open with a safety / LOTO check (Adaption Visualize) |
 | 📊 **Data** | 1,000 shop-floor pairs, Adaption Quality Score **7.4 (Grade B)** + 19,000 augmentation rows |
 | 🤖 **Model** | Qwen3.5-4B + LoRA, recipe searched by Adaption **AutoScientist** (Tiny < 10B) |
-| 🚀 **Release** | Open weights on Hugging Face & Kaggle (Apache-2.0) |
+| 📈 **Result** | AutoScientist win rate **42 → 58** on task · **40 → 70** general · 57.9% gain |
+| 🚀 **Release** | Open weights: [nagarajan1320/adaption_msme_machine_troubleshooting](https://huggingface.co/nagarajan1320/adaption_msme_machine_troubleshooting) |
 
 ---
 
@@ -140,9 +141,19 @@ flowchart LR
 - Augmentation: +9,500 same-domain and +9,500 general-domain rows (Adaption recommendation) to keep general ability
 - Full recipe: [`training/autoscientist_config.md`](training/autoscientist_config.md)
 
-## 📈 6. Results
+## 📈 6. Results — Adaption AutoScientist
 
-The AutoScientist run was launched on 17 Dec 2026. The best checkpoint and AutoScientist's **win rate vs. the base model** are published on [Hugging Face](https://huggingface.co/nagarajan1320/machine-doctor-tamil) and [Kaggle](https://www.kaggle.com/models/nagarajan1320/machine-doctor-tamil) as soon as the run completes. Only numbers reported by Adaption are used.
+<div align="center"><img src="https://huggingface.co/nagarajan1320/adaption_msme_machine_troubleshooting/resolve/main/win-rates.png" width="640" alt="AutoScientist win rates"/></div>
+
+| Evaluation (Adaption AutoScientist) | Base Qwen3.5-4B | **Machine Doctor** | Δ |
+|---|---|---|---|
+| Win rate on the shop-floor task | 42 | **58** | **+16 pts** |
+| General win rate (all general tasks) | 40 | **70** | **+30 pts** |
+
+- Adaption dashboard reports a **57.9% gain** for this run.
+- Better on the target task **and** on general tasks — Adaption's general-domain augmentation preserved broad ability.
+- 19,999 training rows · ~500 steps · LoRA r=16 · 1x H100 · [training curves](https://huggingface.co/nagarajan1320/adaption_msme_machine_troubleshooting/resolve/main/training-metrics.png)
+- **Open weights (PEFT LoRA, 170 MB):** [huggingface.co/nagarajan1320/adaption_msme_machine_troubleshooting](https://huggingface.co/nagarajan1320/adaption_msme_machine_troubleshooting)
 
 ## 🚀 7. Quick start
 
@@ -150,7 +161,7 @@ The AutoScientist run was launched on 17 Dec 2026. The best checkpoint and AutoS
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
-base, adapter = "Qwen/Qwen3.5-4B", "nagarajan1320/machine-doctor-tamil"
+base, adapter = "Qwen/Qwen3.5-4B", "nagarajan1320/adaption_msme_machine_troubleshooting"
 tok = AutoTokenizer.from_pretrained(adapter)
 model = PeftModel.from_pretrained(
     AutoModelForCausalLM.from_pretrained(base, device_map="auto", torch_dtype="auto"), adapter)
@@ -164,7 +175,8 @@ print(tok.decode(model.generate(ids, max_new_tokens=400)[0][ids.shape[-1]:], ski
 
 - [x] Invent a Dataset (Tanglish + English, safety rules)
 - [x] Visualize — coverage & language-mix analysis
-- [x] AutoScientist instruction-tuning run (Qwen3.5-4B + LoRA)
+- [x] AutoScientist instruction-tuning run (Qwen3.5-4B + LoRA) — win rate 42 → 58
+- [x] Open weights exported to Hugging Face
 - [ ] **Expand** → Tamil script, Hindi, Telugu, Kannada, Malayalam
 - [ ] Expand under-covered machines (VMC, welding, conveyors, injection moulding)
 - [ ] Voice front-end for noisy shop floors
@@ -189,4 +201,4 @@ Machine Doctor is **decision support, not a replacement for a qualified electric
 
 Apache-2.0 (adapter weights subject to the base model's license).
 
-<div align="center"><sub>Built in Madurai, for the shop floor 🇮🇳 · Powered by Adaption</sub></div>
+<div align="center"><sub>Built for the shop floor 🇮🇳 · Powered by Adaption</sub></div>
